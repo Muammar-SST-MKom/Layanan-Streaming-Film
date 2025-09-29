@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layanan Streaming Film</title>
+</head>
+<body>
+    <h1>Layanan Streaming Film</h1>
+
+    <!-- Dropdown Kategori -->
+    <select id="kategori" onchange="loadFilms()">
+        <option value="">Semua Kategori</option>
+    </select>
+
+    <!-- Input Pencarian -->
+    <input type="text" id="search" placeholder="Cari Film..." onkeyup="loadFilms()">
+    <button onclick="loadFilms()">Cari</button>
+
+    <!-- List Film -->
+    <div id="film-list"></div>
+
+    <script>
+        async function loadKategori() {
+            const response = await fetch('http://localhost:5000/kategori');
+            const kategori = await response.json();
+            const dropdown = document.getElementById('kategori');
+            kategori.forEach(k => {
+                dropdown.innerHTML += `<option value="${k[0]}">${k[1]}</option>`;
+            });
+        }
+
+        async function loadFilms() {
+            const search = document.getElementById('search').value;
+            const kategori = document.getElementById('kategori').value;
+            const response = await fetch(`http://localhost:5000/film?search=${search}&kategori=${kategori}`);
+            const films = await response.json();
+            const filmList = document.getElementById('film-list');
+            filmList.innerHTML = '';
+            films.forEach(f => {
+                filmList.innerHTML += `<div>
+                    <h3>${f[1]}</h3>
+                    <p>${f[2]}</p>
+                    <button onclick="viewDetail(${f[0]})">Detail</button>
+                </div>`;
+            });
+        }
+
+        async function viewDetail(id) {
+            const response = await fetch(`http://localhost:5000/film/${id}`);
+            const film = await response.json();
+            alert(`Judul: ${film[1]}\nDeskripsi: ${film[2]}\nDurasi: ${film[3]}`);
+        }
+
+        // Load awal
+        loadKategori();
+        loadFilms();
+    </script>
+</body>
+</html>
